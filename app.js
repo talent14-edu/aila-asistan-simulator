@@ -17,6 +17,7 @@ function openBranch(g){personSession=null;pending=leaf=null;branch=g;path(g.ad);
 function next(){choices([['Bu konudaki seçenekler',()=>openBranch(branch)],['Ana menü',()=>menu()]])}
 function select(l,g){if(!permitted(g))return;
 personSession=null;
+if(l.id==='O3.2'||l.id==='O7.1')return startPerson('student','','Son 30 gün',l.id==='O7.1');
 if(l.id===personLeaf.student)return startPerson('student');
 if(l.id===personLeaf.teacher)return startPerson('teacher');
 branch=g;leaf=l;pending=null;failures=0;path(g.ad,l.ad);
@@ -27,6 +28,13 @@ function finish(){pending=null;const dated=/^(Y[2356]|Y4\.1|O5|V1\.4)/.test(leaf
 function unknown(){failures++;say('Tam anlayamadım. '+(failures>1?'İsterseniz destek talebi açabiliriz.':'Bir konu seçerek ilerleyebiliriz.'));choices([['Konuları göster',()=>menu()],...(failures>1?[['Destek talebi',()=>{const l=flat.find(x=>x.id==='C6');select(l,l.group)}]]:[])])}
 function score(q,s){const a=normalize(s);if(q===a)return 2;const u=new Set(q.split(' ')),v=new Set(a.split(' '));let n=0;for(const w of u)if(v.has(w))n++;return 2*n/(u.size+v.size)}
 function send(raw){const q=normalize(raw);if(!q)return;say(raw,true);
+if(pending==='parent'){
+  if(q==='evet')parentDecision(true);
+  else if(['hayir','iptal','vazgec'].includes(q))parentDecision(false);
+  else if(['menu','ana menu'].includes(q))menu();
+  else say('Gönderimi simüle etmek için EVET, iptal etmek için Vazgeç yazın.');
+  return;
+}
 if(pending==='code'){if(q==='123456')finish();else if(q==='vazgec'||q==='menu')menu();else say('Örnek bağlantı kodu 123456. Tekrar deneyebilirsiniz.');return}
 if(pending==='confirm'){if(q==='evet')finish();else if(['hayir','iptal','vazgec'].includes(q))cancel();else if(q==='menu')menu();else{say('Devam etmem için EVET yazın veya işlemi iptal edin.');choices([['EVET',finish],['Vazgeç',cancel]])}return}
 if(['merhaba','menu','ana menu','selam','ne yapabilirsin'].includes(q))return menu();
