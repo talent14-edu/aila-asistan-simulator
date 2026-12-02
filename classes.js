@@ -14,6 +14,7 @@ const classActions={
 };
 const studentEndpoint='GET /api/admin/reports/platforms/{platform}/users/Student';
 const endpoints={
+  'O2.1':['MCP','list_my_productions'],'O2.2':['MCP','get_generation_document'],
   'O3.1':['Uyarlama','GET /api/admin/reports/platforms/{platform}/classrooms'],
   'O3.2':['Uyarlama',studentEndpoint],'O3.3':['Uyarlama',studentEndpoint],
   'O4.1':['Yeni uç','POST /api/assignments'],'O4.2':['Uyarlama','GET /api/assignments/{id}/status'],
@@ -27,7 +28,8 @@ function showEndpoint(id,detail=''){
   if(route){
     $('endpointStatus').textContent=route[0]+' · Simülasyon';
     $('endpointRoute').textContent=route[1];
-    $('endpointScope').textContent=[activeClass?'Sınıf: '+activeClass+' ('+classroomIds[activeClass]+')':'Kapsam: öğretmenin kendi sınıfları',detail].filter(Boolean).join('\n');
+    const scope=id.startsWith('O2.')?'Kapsam: öğretmenin kendi üretimleri':activeClass?'Sınıf: '+activeClass+' ('+classroomIds[activeClass]+')':'Kapsam: öğretmenin kendi sınıfları';
+    $('endpointScope').textContent=[scope,detail].filter(Boolean).join('\n');
   }
 }
 function classPath(id,detail=''){
@@ -35,13 +37,13 @@ function classPath(id,detail=''){
   path('Sınıflarım',activeClass,leaf.ad);showEndpoint(id,detail);
 }
 function roster(name){return people.filter(p=>p.type==='student' && p.detail===name && p.campus===teacherClasses[name])}
-function classList(action=null){
+function classList(action=null,production=null){
   clearClass();personSession=null;pending=null;leaf=null;branch=null;classPicker=true;
   path('Sınıflarım');showEndpoint('O3.1','Filtre: öğretmenin classroom_ids alanı');
   say('Hangi sınıfınızla çalışmak istersiniz?');
-  const choose=name=>{activeClass=name;classPicker=false;classInput=null;if(action)runClass(action);else classHome()};
+  const choose=name=>{activeClass=name;classPicker=false;classInput=null;if(production){classPath('O4.1');assignProduction(production)}else if(action)runClass(action);else classHome()};
   choices(Object.keys(teacherClasses).map(name=>[name+' · '+roster(name).length+' öğrenci',()=>choose(name)]));
-  classInput=(raw,q)=>{const name=Object.keys(teacherClasses).find(n=>normalize(n).replace(/ /g,'')===q.replace(/ /g,''));if(name)choose(name);else classList(action)};
+  classInput=(raw,q)=>{const name=Object.keys(teacherClasses).find(n=>normalize(n).replace(/ /g,'')===q.replace(/ /g,''));if(name)choose(name);else classList(action,production)};
 }
 function clearClass(){activeClass=null;classPicker=false;classInput=null}
 function classHome(){
@@ -93,15 +95,16 @@ function taskList(){
 }
 function assignContent(){
   say(activeClass+' için koleksiyonunuzdan bir içerik seçin.');
-  const titles=['Kuvvet ve Enerji sınavı','Bitki gözlemi projesi'];
-  choices(titles.map((title,i)=>[title,()=>{
+  choices(productions.map(p=>[p.title,()=>assignProduction(p)]));
+}
+function assignProduction({title,id}){
     say(title+' kimlere atansın?');
     const list=roster(activeClass).map(p=>p.name);
     const duration=targets=>{
       say('Tahmini çalışma süresini dakika olarak yazın (1–240).');
       classInput=(raw,q)=>{
         const minutes=Number(raw);if(!Number.isInteger(minutes)||minutes<1||minutes>240){say('1–240 arasında tam dakika yazın.');return}
-        classPath('O4.1','generation_id = demo-gen-'+(i+1)+' · classroom_id = '+classroomIds[activeClass]+' · minutes = '+minutes+' · hedef = '+targets.length+' öğrenci');
+        classPath('O4.1','generation_id = '+id+' · classroom_id = '+classroomIds[activeClass]+' · minutes = '+minutes+' · hedef = '+targets.length+' öğrenci');
         say(activeClass+' · '+title+'\nAlıcı: '+(targets.length===list.length?'Tüm sınıf ('+list.length+' öğrenci)':targets.join(', '))+'\nSüre: '+minutes+' dakika. Ödev atansın mı?');
         confirmClass(()=>{
           const tasks=records().tasks;
@@ -120,7 +123,6 @@ function assignContent(){
       };
       choices(list.map(name=>[name,()=>duration([name])]));
     }]]);
-  }]));
 }
 function confirmClass(apply){
   const decide=yes=>{classInput=null;if(yes)apply();else say('İşlem iptal edildi.');classEnd()};
