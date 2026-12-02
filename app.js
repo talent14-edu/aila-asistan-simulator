@@ -12,10 +12,14 @@ function element(tag,cls,text){const e=document.createElement(tag);e.className=c
 function clearChoices(){chat.querySelector('.choices')?.remove()}
 function say(text,sent=false){clearChoices();const b=element('div','bubble'+(sent?' sent':''),text);b.append(element('time','',now()+(sent?'  ✓✓':'')));chat.append(b);chat.scrollTop=chat.scrollHeight}
 function choices(rows){clearChoices();const box=element('div','choices','');for(const [label,fn] of rows){const b=element('button','',label);b.onclick=()=>{say(label,true);fn()};box.append(b)}chat.append(box);box.scrollIntoView({block:'nearest',container:'nearest'});if(box.offsetHeight>chat.clientHeight*.55)chat.scrollTop=box.offsetTop-chat.offsetTop-85}
-function menu(greeting=false){branch=leaf=pending=null;path('Ana menü');say(greeting?'Merhaba! '+hello[role]:'Hangi konuda yardımcı olayım?');choices(groups.filter(permitted).map(g=>[g.ad,()=>openBranch(g)]))}
-function openBranch(g){pending=leaf=null;branch=g;path(g.ad);say(g.ad+' hakkında ne öğrenmek istersiniz?');choices(g.items.map(l=>[l.ad,()=>select(l,g)]))}
+function menu(greeting=false){personSession=null;branch=leaf=pending=null;path('Ana menü');say(greeting?'Merhaba! '+hello[role]:'Hangi konuda yardımcı olayım?');choices(groups.filter(permitted).map(g=>[g.ad,()=>openBranch(g)]))}
+function openBranch(g){personSession=null;pending=leaf=null;branch=g;path(g.ad);say(g.ad+' hakkında ne öğrenmek istersiniz?');choices(g.items.map(l=>[l.ad,()=>select(l,g)]))}
 function next(){choices([['Bu konudaki seçenekler',()=>openBranch(branch)],['Ana menü',()=>menu()]])}
-function select(l,g){if(!permitted(g))return;branch=g;leaf=l;pending=null;failures=0;path(g.ad,l.ad);
+function select(l,g){if(!permitted(g))return;
+personSession=null;
+if(l.id===personLeaf.student)return startPerson('student');
+if(l.id===personLeaf.teacher)return startPerson('teacher');
+branch=g;leaf=l;pending=null;failures=0;path(g.ad,l.ad);
 if(l.id==='C1')return menu();if(l.id==='C7')return unknown();if(l.id==='C2'){pending='code';say('Bağlantıyı denemek için örnek kod 123456’yı yazın.');return}
 if(l.onay||previews[l.id]){pending='confirm';say(previews[l.id]||('“'+l.ad+'” için örnek içerik hazırlamak 2 demo kredi harcayacak. Hazırlayayım mı?'));choices([['EVET',finish],['Vazgeç',cancel]]);return}finish()}
 function cancel(){pending=null;say('İşlemi iptal ettim.');next()}
@@ -27,7 +31,8 @@ if(pending==='code'){if(q==='123456')finish();else if(q==='vazgec'||q==='menu')m
 if(pending==='confirm'){if(q==='evet')finish();else if(['hayir','iptal','vazgec'].includes(q))cancel();else if(q==='menu')menu();else{say('Devam etmem için EVET yazın veya işlemi iptal edin.');choices([['EVET',finish],['Vazgeç',cancel]])}return}
 if(['merhaba','menu','ana menu','selam','ne yapabilirsin'].includes(q))return menu();
 const dates={'gecen ay':'Geçen ay','bu ay':'Bu ay','gecen hafta':'Geçen hafta','bu hafta':'Bu hafta','bugun':'Bugün','dun':'Dün','son 30 gun':'Son 30 gün'};
-const d=Object.keys(dates).find(k=>q.includes(k));if(d){period=dates[d];if(leaf&&!pending&&!leaf.onay&&/^(peki )?(gecen ay|bu ay|gecen hafta|bu hafta|bugun|dun|son 30 gun)$/.test(q)&&/^(Y[2356]|Y4\.1|O5|V1\.4)/.test(leaf.id))return finish()}
+const d=Object.keys(dates).find(k=>q.includes(k));if(handlePerson(q,dates[d]))return;
+if(d){period=dates[d];if(leaf&&!pending&&!leaf.onay&&/^(peki )?(gecen ay|bu ay|gecen hafta|bu hafta|bugun|dun|son 30 gun)$/.test(q)&&/^(Y[2356]|Y4\.1|O5|V1\.4)/.test(leaf.id))return finish()}
 const local=groups.filter(permitted);const exactBranch=local.find(g=>normalize(g.ad)===q);const ranked=flat.map(l=>({l,s:Math.max(...[l.ad,...l.ornekler].map(t=>score(q,t)))})).sort((a,b)=>b.s-a.s||Number(permitted(b.l.group))-Number(permitted(a.l.group)));
 if(exactBranch&&ranked[0].s<2)return openBranch(exactBranch);
 const hit=ranked[0];if(hit.s>=.74){if(!permitted(hit.l.group)){say('Bu bilgiye bu profille erişiminiz yok.');choices([['Ana menü',()=>menu()]]);return}return select(hit.l,hit.l.group)}
