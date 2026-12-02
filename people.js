@@ -13,7 +13,7 @@ const personLeaf = {student:'Y5.4', teacher:'Y5.1'};
 const teacherClasses = {'6-A':'Çınar Kampüsü','7-B':'Mavi Kampüs'};
 function visiblePeople(type){
   return people.filter(p=>p.type===type && (role==='O'
-    ? type==='student' && teacherClasses[p.detail]===p.campus
+    ? type==='student' && teacherClasses[p.detail]===p.campus && (!activeClass||p.detail===activeClass)
     : role==='Y' && managerCampuses.includes(p.campus)));
 }
 const personPeriods = ['Son 30 gün','Geçen ay'];
@@ -46,7 +46,10 @@ function askPerson(query=''){
   if(matches.length)say('Birden fazla kişi buldum. Hangisini kastediyorsunuz?');
   else if(query)say('Bu bilgilerle eşleşen bir kayıt bulamadım. Lütfen kişinin '+hint+' yazın veya aşağıdan seçin.');
   else say('Hangi '+noun+' inceleyelim? Kişinin '+hint+' yazabilir veya aşağıdan seçebilirsiniz.');
-  choices((matches.length?matches:roster).map(p=>[personLabel(p),()=>personReport(p)]));
+  const options=matches.length?matches:roster;
+  const rows=options.slice(0,8).map(p=>[personLabel(p),()=>personReport(p)]);
+  if(activeClass)rows.push(['Sınıf işlemleri',classHome]);
+  choices(rows);
 }
 
 function personReport(p){
@@ -71,6 +74,7 @@ function personReport(p){
   say(s.period+' · Demo verisi\n'+personLabel(p)+'\n'+summary);
   const other=personPeriods.find(d=>d!==s.period);
   const actions=[[other,()=>{s.period=other;personReport(p)}],['Başka kişi sorgula',()=>select(leaf,branch)]];
+  if(activeClass)actions[1]=['Sınıf işlemleri',classHome];
   if(role==='O')actions.push(['Velisine özet hazırla',()=>parentDraft(p)]);
   else actions.push(['Ana menü',()=>menu()]);
   choices(actions);
@@ -112,14 +116,15 @@ function handlePerson(q,date){
   if(role==='O' && /velilerine|velilere/.test(q) && /ozet|gonder/.test(q)){
     const classroom=q.match(/\b(\d+)\s*([a-z])\b/);
     const name=classroom && classroom[1]+'-'+classroom[2].toUpperCase();
+    if(activeClass&&name&&name!==activeClass){say('Bu görüşmede '+activeClass+' seçili. Diğer sınıfla çalışmak için sınıf değiştirin.');classEnd();return true}
     if(!Object.hasOwn(teacherClasses,name)){
       say('Hangi sınıfınız için veli özeti hazırlayayım?');
-      choices(Object.keys(teacherClasses).map(c=>[c,()=>handlePerson(normalize(c+' velilerine özet'),date)]));return true;
+      choices((activeClass?[activeClass]:Object.keys(teacherClasses)).map(c=>[c,()=>handlePerson(normalize(c+' velilerine özet'),date)]));return true;
     }
     const l=flat.find(x=>x.id==='O7.1');branch=l.group;leaf=l;path(branch.ad,leaf.ad,name);
     const rows=visiblePeople('student').filter(p=>p.detail===name);
     personSession={className:name};pending='parent';
-    say(name+' · Demo kayıtları · Son 30 gün\nHer veliye yalnız kendi öğrencisinin özeti iletilecek.\n\n'+rows.map(p=>p.name+' velisine: “'+p.current[1]+' görevin '+p.current[0]+' tanesi tamamlandı.”').join('\n')+'\n\nBu gönderimleri simüle edeyim mi?');
+    say(name+' · '+rows.length+' veli · Demo kayıtları · Son 30 gün\nHer veliye yalnız kendi öğrencisinin özeti iletilecek.\n\n'+rows.slice(0,3).map(p=>p.name+' velisine: “'+p.current[1]+' görevin '+p.current[0]+' tanesi tamamlandı.”').join('\n')+(rows.length>3?'\n… ve '+(rows.length-3)+' kişiye kendi özeti':'')+'\n\nBu gönderimleri simüle edeyim mi?');
     choices([['EVET',()=>parentDecision(true)],['Vazgeç',()=>parentDecision(false)]]);return true;
   }
   if(role==='O' && /\bveli(sine|ye)?\b/.test(q) && /ozet|durum|gonder/.test(q)){
