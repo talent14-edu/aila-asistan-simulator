@@ -133,6 +133,80 @@ footer{padding-block:9px}
 }
 @media(max-width:840px) and (min-width:691px){.scene{grid-template-columns:auto 94px 1fr}.phone{width:240px}.thread .bubble{font-size:12px}}
 @media(max-width:690px){.phone{width:min(100%,265px)}.thread{padding:14px 10px}.thread .bubble{padding:10px}.desktop{height:426px}}
+/* Panelin kullanılabilir yüksekliğine göre yerleşim */
+body{padding:8px 2vw}
+header{margin-bottom:8px}
+footer{padding-block:6px}
+.intro{padding-top:14px}
+.intro p{margin:5px auto 10px}
+.scene{padding-block:16px}
+.phone{width:254px;zoom:var(--phone-scale,1)}
+.desktop{height:440px;zoom:var(--chat-scale,1)}
+.thread .bubble{font-size:12.5px;padding:7px 9px}
+.thread .day{margin-bottom:5px}
+.switch{display:none}
+@media(min-width:691px){
+  h1{font-size:clamp(22px,2.8vw,36px)}
+  .scene{grid-template-columns:auto minmax(96px,1fr) minmax(300px,480px)}
+  .intro{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;padding:18px 4% 0;column-gap:14px}
+  nav{grid-column:2;grid-row:1/3}
+  nav button{padding:10px 12px}
+  h1{font-size:clamp(21px,2.05vw,28px)}
+  .intro p{margin:5px 0 0;font-size:13px}
+  .log{padding:12px 16px 0}
+  .log .bubble,.reply{margin-bottom:10px}
+  .title{padding-block:10px}
+  .composer{margin:6px 12px 10px}
+  .desktop{height:410px}
+  .scene{padding-inline:6%}
+}
+@media(min-width:691px) and (max-width:900px){
+  .scene{padding-inline:2%}
+  .phone{width:240px}
+  .thread .bubble{font-size:12px}
+  .log .bubble{font-size:12px;padding:7px 10px}
+  .reply,.gpt .reply{font-size:14px;line-height:1.35}
+  .log{padding-inline:10px}
+  .intro{padding-inline:2%}
+  .intro p{display:none}
+}
+@media(max-height:670px){
+  .intro p{display:none}
+  .intro{padding-top:9px}
+  .scene{padding-block:10px}
+  footer{padding-block:4px}
+}
+@media(max-width:690px){
+  .intro p{display:none}
+  h1{font-size:clamp(18px,5vw,24px);margin-bottom:10px}
+  nav button{padding:7px 12px}
+  .scene{gap:12px;padding-inline:6px}
+  .route{order:-1;height:32px;gap:9px;width:100%}
+  .route strong,.route small{position:static;font-size:11px}
+  .hub{width:28px;height:28px;border-radius:8px;box-shadow:none}
+  .hub svg{font-size:19px}
+  .line{transform:none;width:94%;top:calc(100% + 3px);height:1px}
+  .line:after{display:none}
+  .switch{display:flex;font-size:11px;background:white;border:1px solid #dcd8ef;border-radius:12px;padding:5px 8px}
+  .scene:not(.target) .desktop,.target .phone{display:none}
+  .desktop{width:min(100%,390px)}
+  .title{padding:8px 12px}
+  .composer{margin:5px 8px 9px}
+  .log .bubble,.reply{margin-bottom:8px}
+  .prompts{padding:3px 7px}
+  .prompts button{padding:5px 8px}
+  .scene{height:var(--scene-height,auto);justify-content:center}
+  .target{justify-content:flex-start}
+  .target .desktop{margin-block:auto}
+  .label{font-size:9px}
+}
+@media(max-height:510px){
+  header,h1{display:none}
+  .intro{display:flex;padding:4px}
+  nav button{padding:4px 10px}
+  .scene{padding-block:5px}
+  .tools button{height:28px;width:28px}
+}
 </style>
 </head>
 <body>
@@ -155,7 +229,7 @@ footer{padding-block:9px}
 <div class="bubble sent" id="handoff"><span></span><time>09:42 <b>✓✓</b></time></div></div>
 <div class="row"><span class="plus">+</span><span class="field">Mesaj</span><span class="mic"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5"/></svg></span></div>
 </div>
-<div class="route"><div class="line"><i class="packet"></i></div><div class="hub"><svg fill="currentColor" fill-rule="evenodd" height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>ModelContextProtocol</title><path d="M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z"></path><path d="M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z"></path></svg></div><strong>AI-LA MCP</strong><small id="status"></small></div>
+<div class="route"><div class="line"><i class="packet"></i></div><div class="hub"><svg fill="currentColor" fill-rule="evenodd" height="1em" style="flex:none;line-height:1" viewBox="0 0 24 24" width="1em" xmlns="http://www.w3.org/2000/svg"><title>ModelContextProtocol</title><path d="M15.688 2.343a2.588 2.588 0 00-3.61 0l-9.626 9.44a.863.863 0 01-1.203 0 .823.823 0 010-1.18l9.626-9.44a4.313 4.313 0 016.016 0 4.116 4.116 0 011.204 3.54 4.3 4.3 0 013.609 1.18l.05.05a4.115 4.115 0 010 5.9l-8.706 8.537a.274.274 0 000 .393l1.788 1.754a.823.823 0 010 1.18.863.863 0 01-1.203 0l-1.788-1.753a1.92 1.92 0 010-2.754l8.706-8.538a2.47 2.47 0 000-3.54l-.05-.049a2.588 2.588 0 00-3.607-.003l-7.172 7.034-.002.002-.098.097a.863.863 0 01-1.204 0 .823.823 0 010-1.18l7.273-7.133a2.47 2.47 0 00-.003-3.537z"></path><path d="M14.485 4.703a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a4.115 4.115 0 000 5.9 4.314 4.314 0 006.016 0l7.12-6.982a.823.823 0 000-1.18.863.863 0 00-1.204 0l-7.119 6.982a2.588 2.588 0 01-3.61 0 2.47 2.47 0 010-3.54l7.12-6.982z"></path></svg></div><strong>AI-LA MCP</strong><small id="status"></small><button class="switch"></button></div>
 <div class="desktop">
 <div class="row title"><span id="logo"></span><span id="model"></span><span class="end">7-B · Kesirler</span></div>
 <div class="log" role="log" aria-label="Örnek sohbet"></div>
@@ -175,6 +249,24 @@ const follow = 'İlk soruyu adım adım çöz.'
 const answer = 'Önce paydaları eşitleyelim.\n½ = ²⁄₄ olduğu için ²⁄₄ + ¼ = ¾.'
 const total = 15900
 let elapsed, last, playing, frame, step, manual, selected = 0
+function fit(){
+  const narrow=innerWidth<=690
+  const scene=$('.scene')
+  const room=Math.floor(innerHeight-($('main').offsetHeight-scene.offsetHeight)-20)
+  const usable=room-parseFloat(getComputedStyle(scene).paddingTop)*2-(narrow?44:0)
+  const css=document.documentElement.style
+  const phone=Math.max(.3,Math.min(1,usable/(innerWidth>690 && innerWidth<=900?499:528)))
+  css.setProperty('--phone-scale',phone)
+  css.setProperty('--chat-scale',Math.max(.3,Math.min(1,usable/(narrow?440:410))))
+  css.setProperty('--scene-height',Math.min(room,604)+'px')
+}
+function showChat(on){
+  $('.scene').classList.toggle('target',on)
+  $('.switch').textContent=on?'← WhatsApp':$('#model').textContent+' →'
+}
+$('.switch').onclick=()=>showChat(!$('.scene').classList.contains('target'))
+window.addEventListener('resize',fit)
+document.fonts.ready.then(fit)
 function message(text, mine, imported=false) {
   const box = document.createElement('div')
   box.className = mine ? 'bubble sent' : 'reply'
@@ -217,6 +309,7 @@ function draw(){
   $('.track div').style.transform = 'scaleX('+t/total+')'
   if(stage !== step){
     step = stage
+    if(stage>=3 && $('.waiting'))showChat(true)
     $('.prompts').hidden=stage<7
     $('#status').textContent = stage<2?'Bekliyor':stage===2?'Aktarılıyor…':'✓ Bağlandı'
     $('.caption').textContent = ['Öğretmen WhatsApp’tan yazıyor','AI-LA testi hazırladı','MCP sohbeti aktarıyor','Sohbet '+(selected?'ChatGPT’de':'Claude’da')+' açıldı','Öğretmen sohbete devam ediyor','Öğretmen sohbete devam ediyor','Çözüm hazırlanıyor','Şimdi siz bir soru yazın'][stage]
@@ -255,6 +348,7 @@ function start(index,autoplay=true){
   tabs.forEach((button,i)=>button.setAttribute('aria-pressed',i===index))
   $('#logo').replaceChildren(tabs[index].querySelector('svg').cloneNode(true))
   $('#model').textContent=index?'ChatGPT':'Claude'
+  showChat(false)
   $('.desktop').classList.toggle('gpt',!!index)
   input.placeholder=index?'Herhangi bir şey sor':'Claude’a yanıt ver…'
   log.innerHTML='<div class="waiting"><span></span><i></i></div>'
@@ -265,6 +359,7 @@ function start(index,autoplay=true){
   elapsed=autoplay?0:total
   toggle(autoplay)
   draw()
+  fit()
 }
 tabs.forEach((button,i)=>button.onclick=()=>start(i))
 pause.onclick=()=>toggle(!playing)
